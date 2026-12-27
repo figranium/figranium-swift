@@ -62,11 +62,11 @@ let result: ExecutionResult<JSONValue> = try await client.runTask(
     input: .init(variables: ["query": .string("Swift SDK")])
 )
 
-Saved Task execution uses `POST /api/tasks/{id}/api` with an API key authorized for `tasks:run`. The old path is retired in Browsers v1.
-
 print(result.data ?? .null)
 print(result.outcome ?? "unknown") // success | error | stopped | crashed | anti_bot
 ```
+
+Saved Task execution uses `POST /api/tasks/{id}/api` with an API key authorized for `tasks:run`. The old path is retired in Browsers v1.
 
 `baseURL` defaults to `http://localhost:11345`. API keys use `Authorization: Bearer`; set `apiKeyHeader: "x-api-key"` for deployments that expect that header.
 
@@ -179,7 +179,7 @@ for try await execution in client.executions.watch("execution-id") {
 
 Use `client.browser.selectorStream()` to consume headful browser selector-picking events.
 
-`client.executions.list()` automatically selects the session endpoint for `.session` authentication and the `results:read` endpoint for API keys; `apiKeyRoute:` can override the choice. Recorded numeric HTTP statuses (such as 200) decode into `Execution.status` as strings for compatibility. Use `try await client.executions.getFullResult("execution-id")` to retrieve a retained complete result as `JSONValue`. API keys need `results:read` and access to that execution's Task.
+`client.executions.list()` automatically selects the session endpoint for `.session` authentication and the execution-list endpoint for API keys (requires `tasks:run`); `apiKeyRoute:` can override the choice. Recorded numeric HTTP statuses (such as 200) decode into `Execution.status` as strings for compatibility. Use `try await client.executions.getFullResult("execution-id")` to retrieve a retained complete result as `JSONValue`. API keys need `tasks:run` and access to that execution's Task.
 
 ## Error handling
 
@@ -212,7 +212,7 @@ let tasks = try await client.tasks.list(
 | `cookieStates` | Session-only list/get/create/rename/update/delete named browser storage states |
 | `apiKeys` | Session-only scoped API-key list/create/rename/revoke (v0.21+) |
 | `executions` | List, inspect, stop, delete, clear, stream, and watch runs |
-| `schedules` | Configure, describe, disable, and inspect schedules |
+| `schedules` | Configure, describe, disable, and inspect schedules (workspace session required) |
 | `captures` | List/delete recordings and screenshots |
 | `cabinets` | Manage intercepted downloads and other files |
 | `execution` | Direct `scrape`, `agent`, and `headful` execution endpoints |

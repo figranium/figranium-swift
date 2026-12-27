@@ -153,6 +153,15 @@ private final class RecordingURLProtocol: URLProtocol, @unchecked Sendable {
         ])
     }
 
+    @Test func executionStreamPreservesSessionAndRequestHeaders() throws {
+        let client = Figranium(authentication: .session, headers: ["Cookie":"test-session=example", "X-Trace":"old"])
+        let request = try client.makeStreamRequest("/api/executions/stream", query: ["runId": "run-1"], options: .init(headers: ["x-trace": "new"], timeout: 5))
+        #expect(request.value(forHTTPHeaderField: "Cookie") == "test-session=example")
+        #expect(request.value(forHTTPHeaderField: "x-trace") == "new")
+        #expect(request.value(forHTTPHeaderField: "accept") == "text/event-stream")
+        #expect(request.timeoutInterval == 5)
+    }
+
     @Test func executionStreamURLPreservesRunIDQuery() throws {
         let client = Figranium(baseURL: URL(string: "http://localhost:11345")!, authentication: .session)
         let url = try client.makeURL("/api/executions/stream", query: ["runId": "run/1? & x"])

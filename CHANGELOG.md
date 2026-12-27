@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Use the canonical `POST /api/tasks/{id}/api` endpoint for saved Task execution, compatible with Browsers v1.
+- Preserve default and per-request HTTP headers on execution streams, including session authentication.
 
 - Preserve explicit `cookieStateId: null` (fresh state) when decoding and re-encoding Tasks, and accept Tasks without a `description`; add regression tests.
 - Added session-only `tasks.deleteVersion(_:versionID:)` for Figranium v0.21 Task version deletion, with URL encoding and CSRF regression coverage.

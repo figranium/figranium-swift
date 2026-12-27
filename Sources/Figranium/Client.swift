@@ -96,11 +96,20 @@ public final class Figranium: @unchecked Sendable {
         catch is CancellationError { throw FigraniumError(message: "Figranium request was cancelled", code: "REQUEST_ABORTED") }
         catch { throw FigraniumError(message: "Unable to reach the Figranium server", code: "NETWORK_ERROR") }
     }
+    func makeStreamRequest(_ path: String, query: [String: String] = [:], options: RequestOptions = .init()) throws -> URLRequest {
+        var request = URLRequest(url: try makeURL(path, query: query))
+        request.timeoutInterval = options.timeout ?? 0
+        defaultHeaders.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+        request.setValue("text/event-stream", forHTTPHeaderField: "accept")
+        options.headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+        if case let .apiKey(key, header) = authentication { request.setValue(header.lowercased() == "authorization" ? "Bearer \(key)" : key, forHTTPHeaderField: header) }
+        return request
+    }
+
     func stream(_ path: String, query: [String: String] = [:], options: RequestOptions = .init()) -> AsyncThrowingStream<StreamEvent<JSONValue>, Error> {
         AsyncThrowingStream { continuation in
             let task = Swift.Task { do {
-                var request = URLRequest(url: try makeURL(path, query: query)); request.timeoutInterval = options.timeout ?? 0; request.setValue("text/event-stream", forHTTPHeaderField: "accept")
-                if case let .apiKey(key, header) = authentication { request.setValue(header.lowercased() == "authorization" ? "Bearer \(key)" : key, forHTTPHeaderField: header) }
+                let request = try makeStreamRequest(path, query: query, options: options)
                 let (bytes, response) = try await session.bytes(for: request)
                 if let http = response as? HTTPURLResponse, 300..<400 ~= http.statusCode { throw FigraniumError(message: "Refusing HTTP redirect for a Figranium stream", status: http.statusCode, code: "REDIRECT_NOT_ALLOWED") }
                 guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else { throw FigraniumError(message: "Unable to open Figranium stream", code: "NETWORK_ERROR") }

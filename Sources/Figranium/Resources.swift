@@ -83,7 +83,7 @@ public struct ExecutionsResource: Sendable { let client: Figranium
     }
     /// Performs the get operation.
     public func get(_ id: String, options: RequestOptions = .init()) async throws -> Execution { struct Response: Codable, Sendable { let execution: Execution }; let response: Response = try await client.request("GET", "/api/executions/\(pathID(id))", options: options); return response.execution }
-    /// Fetches a retained complete result. API keys require results:read and access to the Task.
+    /// Fetches a retained complete result. API keys require tasks:run and access to the Task.
     public func getFullResult(_ id: String, options: RequestOptions = .init()) async throws -> JSONValue {
         let response: JSONObject = try await client.request("GET", "/api/executions/\(pathID(id))/result", options: options)
         return response["result"] ?? .null
