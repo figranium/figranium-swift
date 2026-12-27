@@ -17,6 +17,8 @@ private final class RecordingURLProtocol: URLProtocol, @unchecked Sendable {
         let body: String
         if path == "/api/tasks" {
             body = #"[{"id":"task-1","name":"Session task","description":"A task"}]"#
+        } else if path.hasPrefix("/api/tasks/") && path.hasSuffix("/api") {
+            body = #"{"success":true,"outcome":"success","data":[1],"runId":"run-1"}"#
         } else if path == "/api/tasks/list" {
             body = #"{"tasks":[{"id":"task-2","name":"API task"}]}"#
         } else if path == "/api/executions" || path == "/api/executions/list" {
@@ -38,6 +40,21 @@ private final class RecordingURLProtocol: URLProtocol, @unchecked Sendable {
 }
 
 @Suite("Figranium SDK", .serialized) struct FigraniumTests {
+    @Test func savedTaskRunUsesCanonicalRoute() async throws {
+        RecordingURLProtocol.requests = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [RecordingURLProtocol.self]
+        let client = Figranium(authentication: .apiKey("test-key", header: "authorization"), session: URLSession(configuration: config))
+        let result: ExecutionResult<[Int]> = try await client.runTask("task/1", input: .init(runId: "run-1"))
+        #expect(result.success == true)
+        #expect(result.data == [1])
+        #expect(result.runId == "run-1")
+        let request = try #require(RecordingURLProtocol.requests.first)
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.absoluteString == "http://localhost:11345/api/tasks/task%2F1/api")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer test-key")
+    }
+
     @Test func variableTemplateAndActionIDs() {
         #expect(variable("query") == "{$query}")
         let action = Actions.type("#search", value: variable("query"))

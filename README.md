@@ -62,6 +62,8 @@ let result: ExecutionResult<JSONValue> = try await client.runTask(
     input: .init(variables: ["query": .string("Swift SDK")])
 )
 
+Saved Task execution uses `POST /api/tasks/{id}/api` with an API key authorized for `tasks:run`. The old path is retired in Browsers v1.
+
 print(result.data ?? .null)
 print(result.outcome ?? "unknown") // success | error | stopped | crashed | anti_bot
 ```

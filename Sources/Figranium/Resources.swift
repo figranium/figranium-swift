@@ -67,7 +67,7 @@ public struct TasksResource: Sendable { let client: Figranium
     /// Performs the rollback operation.
     public func rollback(_ id: String, versionID: String, options: RequestOptions = .init()) async throws -> Task { try await client.request("POST", "/api/tasks/\(pathID(id))/rollback", body: ["versionId": versionID], options: options) }
     /// Executes a saved Figranium task and decodes its structured result.
-    public func run<Value: Codable & Sendable>(_ id: String, input: ExecuteTaskOptions = .init(), options: RequestOptions = .init()) async throws -> ExecutionResult<Value> { try await client.request("POST", "/tasks/\(pathID(id))/api", body: input, options: options) }
+    public func run<Value: Codable & Sendable>(_ id: String, input: ExecuteTaskOptions = .init(), options: RequestOptions = .init()) async throws -> ExecutionResult<Value> { try await client.request("POST", "/api/tasks/\(pathID(id))/api", body: input, options: options) }
 }
 /// API resource for executions operations.
 public struct ExecutionsResource: Sendable { let client: Figranium
