@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.4.1]
 
 - Use the canonical `POST /api/tasks/{id}/api` endpoint for saved Task execution, compatible with Browsers v1.
 - Preserve default and per-request HTTP headers on execution streams, including session authentication.
