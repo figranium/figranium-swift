@@ -1,0 +1,5 @@
+{
+  "tag": "v0.4.1",
+  "target": "ec9c76d4d821209cbe429feaf3a2b0eea90f3d4d",
+  "notes": "### Browsers 1.0 compatibility\n- Use the canonical saved Task execution route, correct named-state serialization and Cabinet handling.\n- Respect session and per-request headers on execution streams."
+}
